@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boomerang Influencer ROI Planner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    /* ─── Header ─── */
+    .header {
+      background: linear-gradient(135deg, #0f3460 0%, #1a5276 100%);
+      color: white;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .header-logo {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .header h1 { font-size: 18px; font-weight: 600; }
+    .header p { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+
+    /* ─── Layout ─── */
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 24px 40px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    /* ─── Section Labels ─── */
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #7f8c8d;
+      margin-bottom: 10px;
+    }
+
+    /* ─── Toggle Buttons ─── */
+    .toggle-group {
+      display: flex;
+      background: #f0f2f5;
+      border-radius: 9px;
+      padding: 3px;
+      margin-bottom: 22px;
+      gap: 2px;
+    }
+    .toggle-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      background: none;
+      border-radius: 7px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: #7f8c8d;
+      font-weight: 500;
+      line-height: 1.3;
+      text-align: center;
+    }
+    .toggle-btn.active {
+      background: white;
+      color: #0f3460;
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+
+    /* ─── Form Fields ─── */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #2c3e50;
+      margin-bottom: 5px;
+    }
+    .field label .opt-tag {
+      font-size: 10px;
+      font-weight: 400;
+      color: #aab7b8;
+      margin-left: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #e8ecef;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      color: #1a1a2e;
+      background: white;
+    }
+    .field input:focus {
+      border-color: #1a5276;
+      box-shadow: 0 0 0 3px rgba(26,82,118,0.08);
+    }
+    .field input.optional {
+      border-style: dashed;
+      background: #fafbfc;
+    }
+    .field input.optional:focus {
+      border-style: solid;
+    }
+    .field .hint {
+      font-size: 11px;
+      color: #aab7b8;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .input-prefix-wrap {
+      position: relative;
+    }
+    .input-prefix-wrap .prefix {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #7f8c8d;
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .input-prefix-wrap input {
+      padding-left: 22px;
+    }
+
+    .platform-fields { display: none; }
+    .platform-fields.visible { display: block; }
+
+    .divider {
+      height: 1px;
+      background: #f0f2f5;
+      margin: 18px 0;
+    }
+
+    /* ─── Placeholder ─── */
+    .placeholder {
+      text-align: center;
+      padding: 80px 24px;
+      color: #aab7b8;
+    }
+    .placeholder-icon { font-size: 52px; margin-bottom: 14px; }
+    .placeholder p { font-size: 14px; line-height: 1.6; max-width: 280px; margin: 0 auto; }
+
+    /* ─── Campaign Badge ─── */
+    .campaign-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .campaign-badge.ea { background: #eaf3fb; color: #1a5276; }
+    .campaign-badge.productivity { background: #eafaf1; color: #1e8449; }
+
+    /* ─── Scenario Cards ─── */
+    .scenarios {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .scenario-card {
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      border: 1.5px solid transparent;
+    }
+    .scenario-card.worst   { background: #fef9f9; border-color: #f5c6cb; }
+    .scenario-card.average { background: #f8f9fa; border-color: #dee2e6; }
+    .scenario-card.good    { background: #eaf4fb; border-color: #aed6f1; }
+    .scenario-card.best    { background: #f0fdf6; border-color: #b7dfcc; }
+
+    .scenarios-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .scenario-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 14px;
+    }
+    .scenario-card.worst .scenario-label   { color: #c0392b; }
+    .scenario-card.average .scenario-label { color: #5d6d7e; }
+    .scenario-card.good .scenario-label    { color: #1a5276; }
+    .scenario-card.best .scenario-label    { color: #1e8449; }
+
+    .install-count { font-size: 38px; font-weight: 800; line-height: 1; color: #1a1a2e; }
+    .install-label { font-size: 11px; color: #7f8c8d; margin-top: 4px; margin-bottom: 12px; }
+
+    .cpi-pill {
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .cpi-pill .cpi-val { font-size: 20px; font-weight: 700; line-height: 1; }
+    .cpi-pill .cpi-lbl { font-size: 10px; margin-top: 2px; }
+
+    .cpi-green { background: #d5f5e3; }
+    .cpi-green .cpi-val { color: #1e8449; }
+    .cpi-green .cpi-lbl { color: #27ae60; }
+
+    .cpi-yellow { background: #fef9e7; }
+    .cpi-yellow .cpi-val { color: #b7770d; }
+    .cpi-yellow .cpi-lbl { color: #d4a017; }
+
+    .cpi-red { background: #fdedec; }
+    .cpi-red .cpi-val { color: #c0392b; }
+    .cpi-red .cpi-lbl { color: #e74c3c; }
+
+    .target-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .target-badge.hit   { background: #d5f5e3; color: #1e8449; }
+    .target-badge.near  { background: #fef9e7; color: #b7770d; }
+    .target-badge.miss  { background: #fdedec; color: #c0392b; }
+
+    .scenario-secondary {
+      font-size: 11.5px;
+      color: #7f8c8d;
+      line-height: 1.7;
+      text-align: left;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+    .scenario-secondary strong { color: #2c3e50; }
+
+    /* ─── Breakeven Box ─── */
+    .breakeven-box {
+      background: #eaf3fb;
+      border: 1.5px solid #aed6f1;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .breakeven-box h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a5276;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .breakeven-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .breakeven-item {
+      background: white;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .breakeven-item .be-label { font-size: 10px; color: #7f8c8d; margin-bottom: 3px; }
+    .breakeven-item .be-val { font-size: 16px; font-weight: 700; color: #1a5276; }
+    .breakeven-item .be-sub { font-size: 10px; color: #aab7b8; margin-top: 1px; }
+    .breakeven-note {
+      font-size: 11px;
+      color: #5d86a0;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ─── Metrics Grid ─── */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .metric-tile {
+      background: #f8f9fa;
+      border-radius: 9px;
+      padding: 12px;
+    }
+    .metric-tile .mt-label { font-size: 10px; color: #7f8c8d; margin-bottom: 4px; }
+    .metric-tile .mt-val { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+
+    /* ─── Historical ─── */
+    .historical-box {
+      background: #fafbfc;
+      border: 1px solid #edf0f2;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .historical-box h3 {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #aab7b8;
+      margin-bottom: 10px;
+    }
+    .hist-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .hist-item .hi-label { font-size: 10px; color: #aab7b8; }
+    .hist-item .hi-val { font-size: 14px; font-weight: 600; color: #5d6d7e; margin-top: 2px; }
+    .hist-note {
+      font-size: 10.5px;
+      color: #bdc3c7;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* ─── Warning banner ─── */
+    .warn-banner {
+      background: #fef9e7;
+      border: 1px solid #f9e79f;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #7d6608;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-logo">📨</div>
+    <div>
+      <h1>Boomerang Influencer ROI Planner</h1>
+      <p>Model projected installs & CPI from prospective influencer partnerships</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- ══════════ LEFT: INPUTS ══════════ -->
+    <div class="card">
+
+      <div class="section-label">Campaign</div>
+      <div class="toggle-group">
+        <button class="toggle-btn active" id="btn-ea" onclick="setCampaign('ea')">👔 EA — Meeting Scheduling</button>
+        <button class="toggle-btn" id="btn-prod" onclick="setCampaign('productivity')">⚡ Productivity — Email</button>
+      </div>
+
+      <div class="section-label">Platform</div>
+      <div class="toggle-group">
+        <button class="toggle-btn active" id="btn-yt" onclick="setPlatform('youtube')">▶ YouTube</button>
+        <button class="toggle-btn" id="btn-li" onclick="setPlatform('linkedin')">in LinkedIn</button>
+      </div>
+
+      <div class="section-label">Influencer Cost</div>
+      <div class="field">
+        <div class="input-prefix-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="cost" placeholder="e.g. 2000" oninput="calculate()" min="0" step="100">
+        </div>
+        <div class="hint">Total agreed sponsorship fee for this influencer</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- ── YouTube Inputs ── -->
+      <div class="platform-fields visible" id="youtube-fields">
+        <div class="section-label">YouTube — Content Performance (from their channel)</div>
+
+        <div class="field">
+          <label>Avg Views per Video <span style="color:#e74c3c; font-size:10px">required</span></label>
+          <input type="number" id="yt-views" placeholder="e.g. 80000" oninput="calculate()" min="0">
+          <div class="hint">Look at their last 5–10 videos. Enter a realistic average, not their best.</div>
+        </div>
+
+
+      </div>
+
+      <!-- ── LinkedIn Inputs ── -->
+      <div class="platform-fields" id="linkedin-fields">
+        <div class="section-label">LinkedIn — Input Mode</div>
+        <div class="toggle-group" id="li-mode-toggle">
+          <button class="toggle-btn active" id="btn-li-imp" onclick="setLiMode('impressions')">Impressions</button>
+          <button class="toggle-btn" id="btn-li-react" onclick="setLiMode('reactions')">Reactions</button>
+        </div>
+
+        <div id="li-impressions-fields">
+          <div class="section-label">Content Performance (from their profile)</div>
+          <div class="field">
+            <label>Avg Impressions per Post <span style="color:#e74c3c; font-size:10px">required</span></label>
+            <input type="number" id="li-impressions" placeholder="e.g. 30000" oninput="calculate()" min="0">
+            <div class="hint">Look at their recent posts. If impressions aren't shown, estimate from reactions × 50–100.</div>
+          </div>
+        </div>
+
+        <div id="li-reactions-fields" style="display:none;">
+          <div class="section-label">Content Performance (from their profile)</div>
+          <div class="field">
+            <label>Avg Reactions per Post <span style="color:#e74c3c; font-size:10px">required</span></label>
+            <input type="number" id="li-reactions" placeholder="e.g. 200" oninput="calculate()" min="0">
+            <div class="hint">Count likes, celebrates, supports, etc. on their last 5–10 posts. Use this when impressions aren't available.</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ══════════ RIGHT: RESULTS ══════════ -->
+    <div class="card" id="results-panel">
+      <div id="placeholder" class="placeholder">
+        <div class="placeholder-icon">📊</div>
+        <p>Enter influencer cost and expected views, impressions, or reactions on the left to see projected results.</p>
+      </div>
+      <div id="results" style="display:none;"></div>
+    </div>
+
+  </div>
+
+  <script>
+    let platform = 'youtube';
+    let campaign = 'ea';
+    let liMode = 'impressions';
+
+    // ── Benchmark data — ALL creators from Sep 12 campaign (no exclusions) ───
+    //
+    // YouTube (5 creators, $10,590 total, 267 installs, 882,123 cumulative views):
+    //   Charlotte:  0 installs /   6,157 views = 0.000%  ← WORST
+    //   Just Ali:   7 installs /  46,676 views = 0.015%
+    //   Phil:     122 installs / 756,596 views = 0.016%
+    //   Nika:      24 installs /  70,911 views = 0.034%
+    //   Alicia:   114 installs /   1,783 views = 6.394%  ← BEST
+    //   Overall:  267 / 882,123 = 0.030%  ← AVERAGE
+    //
+    // LinkedIn — Impressions (9 creators, $9,600 total, 156 installs, 164,220 impressions):
+    //   Benjamin:  0 installs /     546 impressions = 0.000%  ← WORST
+    //   Becky:     0 installs /   1,496 impressions = 0.000%  ← WORST
+    //   Dora 1:   10 installs / 150,231 impressions = 0.007%
+    //   Anna:      3 installs /   7,933 impressions = 0.038%
+    //   Jennifer:  3 installs /   2,541 impressions = 0.118%
+    //   Samichi:   6 installs /   1,473 impressions = 0.407%  ← BEST (impression-based)
+    //   Dora 2:   20 installs, impressions not recorded
+    //   Alicia:  114 installs, $14.91 CPI — impressions not recorded
+    //   Overall:  156 installs / 164,220 impressions = 0.095%  ← AVERAGE
+    //
+    // LinkedIn — Reactions (8 creators, 156 installs, 3,399 reactions):
+    //   Benjamin:  0 installs /    20 reactions = 0.000%  ← WORST
+    //   Becky:     0 installs /    11 reactions = 0.000%  ← WORST
+    //   Dora 1:   10 installs / 1,186 reactions = 0.843%
+    //   Anna:      3 installs /   279 reactions = 1.075%
+    //   Dora 2:   20 installs / 1,481 reactions = 1.350%
+    //   Samichi:   6 installs /   201 reactions = 2.985%
+    //   Jennifer:  3 installs /    41 reactions = 7.317%  ← GOOD (2nd highest)
+    //   Alicia:  114 installs /   180 reactions = 63.333% ← BEST
+    //   Overall:  156 / 3,399 = 4.590%  ← AVERAGE
+    //
+    // EMV rates from "Earned Media Value" tab:
+    //   YouTube:  $0.02/view, $0.17/watch-minute, $0.20/like, $1.00/comment
+    //   LinkedIn: $0.175/impression, $0.20/reach, $0.75/reaction, $2.00/comment, $7.50/repost
+
+    const BENCHMARKS = {
+      youtube: {
+        // worst = 0% (Charlotte), average = 267/882123, best = 114/1783 (Alicia)
+        conversion: {
+          worst:   0,
+          average: 267 / 882123,   // = 0.030%
+          best:    114 / 1783      // = 6.394%
+        },
+        scenarios: ['worst', 'average', 'best'],
+        scenarioLabels: { worst: 'Worst Case', average: 'Average Case', best: 'Best Case' },
+        worstCreator:   'Charlotte (0 installs from 6,157 views)',
+        averageNote:    '267 installs across 5 creators / 882K views',
+        bestCreator:    'Alicia (114 installs from 1,783 views)',
+        hist: {
+          avg_cpi: 40, best_cpi: 15,
+          total_spend: 10590, total_installs: 267,
+          avg_views: 176425,
+          creators: 5
+        }
+      },
+      linkedin: {
+        // worst = 0% (Benjamin/Becky), average = 156/164220, best = Samichi (impression rate)
+        conversion: {
+          worst:   0,
+          average: 156 / 164220,   // = 0.095%
+          best:    6 / 1473        // = 0.407% — Samichi
+        },
+        scenarios: ['worst', 'average', 'best'],
+        scenarioLabels: { worst: 'Worst Case', average: 'Average Case', best: 'Best Case' },
+        worstCreator:   'Benjamin & Becky (0 installs)',
+        averageNote:    '156 installs across 9 creators / 164K impressions',
+        bestCreator:    'Samichi (6 installs from 1,473 impressions)',
+        hist: {
+          avg_cpi: 62, best_cpi: 15,
+          total_spend: 9600, total_installs: 156,
+          avg_impressions: 27370,
+          creators: 9
+        }
+      },
+      linkedin_reactions: {
+        // worst = 0% (Benjamin/Becky), average = 156/3399, good = Jennifer (7.317%), best = Alicia (63.333%)
+        conversion: {
+          worst:   0,
+          average: 156 / 3399,     // = 4.590%
+          good:    3 / 41,         // = 7.317% — Jennifer
+          best:    114 / 180       // = 63.333% — Alicia
+        },
+        scenarios: ['worst', 'average', 'good', 'best'],
+        scenarioLabels: { worst: 'Worst Case', average: 'Average Case', good: 'Good Case', best: 'Best Case' },
+        worstCreator:   'Benjamin & Becky (0 installs)',
+        averageNote:    '156 installs across 8 creators / 3,399 reactions',
+        goodCreator:    'Jennifer (3 installs from 41 reactions)',
+        bestCreator:    'Alicia (114 installs from 180 reactions)',
+        hist: {
+          avg_cpi: 62, best_cpi: 15,
+          total_spend: 9600, total_installs: 156,
+          avg_reactions: 425,
+          creators: 8
+        }
+      }
+    };
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    function fmtN(n, decimals = 0) {
+      if (n === null || n === undefined || !isFinite(n)) return '—';
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(decimals > 0 ? decimals : 1) + 'K';
+      return Math.round(n).toLocaleString();
+    }
+
+    function fmtInstalls(n) {
+      if (n === 0) return '0';
+      if (!isFinite(n) || n < 0) return '0';
+      if (n < 1) return '<1';
+      return Math.round(n).toLocaleString();
+    }
+
+    function fmtCPI(cpi) {
+      if (cpi === Infinity || !isFinite(cpi)) return '∞';
+      if (cpi <= 0) return '—';
+      if (cpi >= 1000) return '$' + Math.round(cpi / 1000) + 'K';
+      return '$' + cpi.toFixed(cpi < 100 ? 2 : 0);
+    }
+
+    function fmtDollar(n) {
+      if (!n || !isFinite(n)) return '—';
+      if (n >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'M';
+      if (n >= 1000) return '$' + (n / 1000).toFixed(1) + 'K';
+      return '$' + Math.round(n).toLocaleString();
+    }
+
+    function cpiColorClass(cpi) {
+      if (cpi === Infinity || !isFinite(cpi) || cpi <= 0) return 'cpi-red';
+      if (cpi <= 10) return 'cpi-green';
+      if (cpi <= 50) return 'cpi-yellow';
+      return 'cpi-red';
+    }
+
+    function targetBadge(cpi) {
+      if (cpi === Infinity || !isFinite(cpi)) return '<span class="target-badge miss">✗ No installs projected</span>';
+      if (cpi <= 0) return '';
+      if (cpi <= 10)  return '<span class="target-badge hit">✓ Hits $10 goal</span>';
+      if (cpi <= 25)  return '<span class="target-badge near">~ $10–25 range</span>';
+      return '<span class="target-badge miss">✗ Above $10 goal</span>';
+    }
+
+    // ── State setters ─────────────────────────────────────────────────────────
+
+    function setPlatform(p) {
+      platform = p;
+      document.getElementById('btn-yt').classList.toggle('active', p === 'youtube');
+      document.getElementById('btn-li').classList.toggle('active', p === 'linkedin');
+      document.getElementById('youtube-fields').classList.toggle('visible', p === 'youtube');
+      document.getElementById('linkedin-fields').classList.toggle('visible', p === 'linkedin');
+      calculate();
+    }
+
+    function setLiMode(m) {
+      liMode = m;
+      document.getElementById('btn-li-imp').classList.toggle('active', m === 'impressions');
+      document.getElementById('btn-li-react').classList.toggle('active', m === 'reactions');
+      document.getElementById('li-impressions-fields').style.display = m === 'impressions' ? 'block' : 'none';
+      document.getElementById('li-reactions-fields').style.display   = m === 'reactions'   ? 'block' : 'none';
+      calculate();
+    }
+
+    function setCampaign(c) {
+      campaign = c;
+      document.getElementById('btn-ea').classList.toggle('active', c === 'ea');
+      document.getElementById('btn-prod').classList.toggle('active', c === 'productivity');
+      calculate();
+    }
+
+    // ── Main calculation ──────────────────────────────────────────────────────
+
+    function calculate() {
+      const cost = parseFloat(document.getElementById('cost').value) || 0;
+
+      // Resolve which benchmark set to use
+      const benchmarkKey = (platform === 'linkedin' && liMode === 'reactions') ? 'linkedin_reactions' : platform;
+      const b = BENCHMARKS[benchmarkKey];
+
+      // Gather primary metric
+      let primaryMetric = 0;
+      if (platform === 'youtube') {
+        primaryMetric = parseFloat(document.getElementById('yt-views').value) || 0;
+      } else if (liMode === 'impressions') {
+        primaryMetric = parseFloat(document.getElementById('li-impressions').value) || 0;
+      } else {
+        primaryMetric = parseFloat(document.getElementById('li-reactions').value) || 0;
+      }
+
+      if (!cost || !primaryMetric) { showPlaceholder(); return; }
+
+      // Build scenarios dynamically
+      const creditMap = {
+        worst:   b.worstCreator,
+        average: b.averageNote,
+        good:    b.goodCreator  || '',
+        best:    b.bestCreator
+      };
+      const scenarios = b.scenarios.map(s => {
+        const installs = primaryMetric * b.conversion[s];
+        const cpi      = installs > 0 ? cost / installs : Infinity;
+        return { s, installs, cpi, credit: creditMap[s] };
+      });
+
+      // Breakeven: skip worst (0%), use remaining scenarios
+      const breakEvenScenarios = b.scenarios.filter(s => b.conversion[s] > 0);
+      const beItems = breakEvenScenarios.map(s => ({
+        label: b.scenarioLabels[s],
+        val:   cost / (10 * b.conversion[s])
+      }));
+
+      // Warning if even best case misses $10
+      const bestScenario = scenarios[scenarios.length - 1];
+      const showCPIWarning = bestScenario.cpi > 10;
+
+      // Campaign / platform badges
+      const isEA = campaign === 'ea';
+      const badgeClass   = isEA ? 'ea' : 'productivity';
+      const badgeLabel   = isEA ? '👔 EA Campaign — Meeting Scheduling' : '⚡ Productivity — Email Management';
+      const platformLabel = platform === 'youtube'
+        ? '▶ YouTube'
+        : liMode === 'reactions' ? 'in LinkedIn — Reactions' : 'in LinkedIn — Impressions';
+
+      // Scenario cards
+      const scenarioCount = b.scenarios.length;
+      const scenarioCardsHTML = scenarios.map(({ s, installs, cpi, credit }) => {
+        const label     = b.scenarioLabels[s];
+        const convRate  = b.conversion[s];
+        const convDisplay = convRate === 0 ? '0%' : (convRate * 100).toFixed(3) + '%';
+        return `
+          <div class="scenario-card ${s}">
+            <div class="scenario-label">${label}</div>
+            <div class="install-count">${fmtInstalls(installs)}</div>
+            <div class="install-label">Installs</div>
+            <div class="cpi-pill ${cpiColorClass(cpi)}">
+              <div class="cpi-val">${fmtCPI(cpi)}</div>
+              <div class="cpi-lbl">Cost Per Install</div>
+            </div>
+            ${targetBadge(cpi)}
+            <div class="scenario-secondary">
+              <div>Conv. rate: <strong>${convDisplay}</strong></div>
+              <div style="font-size:10px; color:#aab7b8; margin-top:3px;">${credit}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Historical reference
+      const hist = b.hist;
+      const histLabel = platform === 'youtube'
+        ? 'Avg views/creator'
+        : liMode === 'reactions' ? 'Avg reactions/creator' : 'Avg impressions/creator';
+      const histVal = platform === 'youtube'
+        ? fmtN(hist.avg_views)
+        : liMode === 'reactions' ? fmtN(hist.avg_reactions) : fmtN(hist.avg_impressions);
+
+      // Breakeven note
+      const primaryLabel = platform === 'youtube' ? 'views' : liMode === 'reactions' ? 'reactions' : 'impressions';
+      const avgConv = b.conversion.average;
+      const beAvgVal = cost / (10 * avgConv);
+      const beNote = beAvgVal > primaryMetric
+        ? `⚠ This influencer would need ${fmtN(beAvgVal)} ${primaryLabel} (avg case) to hit $10 CPI. Their estimated ${fmtN(primaryMetric)} ${primaryLabel} falls short at average conversion.`
+        : `✓ At average conversion, their estimated ${fmtN(primaryMetric)} ${primaryLabel} is enough to potentially hit the $10 CPI target.`;
+
+      // Breakeven grid items
+      const beGridHTML = beItems.map(({ label, val }) => `
+        <div class="breakeven-item">
+          <div class="be-label">${label} needs</div>
+          <div class="be-val">${fmtN(val)}</div>
+          <div class="be-sub">${primaryLabel}</div>
+        </div>
+      `).join('');
+
+      // Historical footnote
+      const histNote = platform === 'youtube'
+        ? 'YouTube: 0% worst (Charlotte) / 0.030% avg (all 5 creators) / 6.394% best (Alicia).'
+        : liMode === 'reactions'
+          ? 'LinkedIn Reactions: 0% worst (Benjamin & Becky) / 4.590% avg (all 8 creators, 156 installs / 3,399 reactions) / 7.317% good (Jennifer) / 63.333% best (Alicia). Dora 2 reactions corrected to 1,481.'
+          : 'LinkedIn Impressions: 0% worst (Benjamin & Becky) / 0.095% avg (all 9 creators, 156 installs / 164K impressions) / 0.407% best (Samichi). Alicia & Dora 2 installs in avg numerator; no impressions in denominator.';
+
+      const html = `
+        <span class="campaign-badge ${badgeClass}">${badgeLabel}</span>
+        <span style="display:inline-block; background:#f0f2f5; color:#5d6d7e; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:500; margin-bottom:18px; margin-left:6px;">${platformLabel}</span>
+
+        ${showCPIWarning ? `<div class="warn-banner">⚠️ Based on historical benchmarks, even the <strong>best-case scenario</strong> may not hit the $10 CPI target at this spend level. See breakeven analysis below.</div>` : ''}
+
+        <div class="section-label">Projected Results — ${b.scenarios.map(s => b.scenarioLabels[s]).join(' / ')}</div>
+        <div class="scenarios ${scenarioCount === 4 ? 'scenarios-4' : ''}">${scenarioCardsHTML}</div>
+
+        <div class="section-label">$10 CPI Breakeven Analysis</div>
+        <div class="breakeven-box">
+          <h3>📍 To Hit Your $10 CPI Target at ${fmtDollar(cost)} spend:</h3>
+          <div class="breakeven-grid" style="grid-template-columns: repeat(${beItems.length}, 1fr);">
+            ${beGridHTML}
+          </div>
+          <div class="breakeven-note">${beNote}</div>
+        </div>
+
+        <div class="section-label">Historical Benchmarks — Sep 12 Campaign</div>
+        <div class="historical-box">
+          <div class="hist-grid">
+            <div class="hist-item"><div class="hi-label">Avg CPI</div><div class="hi-val">$${hist.avg_cpi}</div></div>
+            <div class="hist-item"><div class="hi-label">Best CPI</div><div class="hi-val">$${hist.best_cpi}</div></div>
+            <div class="hist-item"><div class="hi-label">Total Installs</div><div class="hi-val">${hist.total_installs}</div></div>
+            <div class="hist-item"><div class="hi-label">Total Spend</div><div class="hi-val">${fmtDollar(hist.total_spend)}</div></div>
+            <div class="hist-item"><div class="hi-label">${histLabel}</div><div class="hi-val">${histVal}</div></div>
+            <div class="hist-item"><div class="hi-label">Creators tested</div><div class="hi-val">${hist.creators}</div></div>
+          </div>
+          <div class="hist-note">
+            All conversion rates derived from the full Sep 12 campaign — no creators excluded.
+            ${histNote}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('placeholder').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      document.getElementById('results').innerHTML = html;
+    }
+
+    function showPlaceholder() {
+      document.getElementById('placeholder').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>
